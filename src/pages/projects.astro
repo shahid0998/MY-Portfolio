@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import Split from '../components/Split.astro';
+import { projects } from '../data/content';
+const total = projects.length;
+---
+<Base page="projects" title="Projects" description="Web, cloud and AI projects by Shahid Firdous.">
+  <Split label="Projects">
+    <section class="panel" aria-labelledby="p-title">
+      <div class="panel-head">
+        <h1 id="p-title" class="h-big">Projects</h1>
+        <label class="filter mono">
+          <span>Filter</span>
+          <select id="filter" aria-label="Filter projects">
+            <option value="all">All</option>
+            <option value="web">Web</option>
+            <option value="cloud">Cloud</option>
+            <option value="ai">AI</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    {projects.map((p, i) => {
+      const slides = p.images.length ? p.images : [{ src: '', alt: '' }, { src: '', alt: '' }, { src: '', alt: '' }];
+      return (
+        <article class="panel card" data-cat={p.category} aria-labelledby={`proj-${i}`}>
+          <div class="carousel">
+            <div class="track" tabindex="0" aria-label={`${p.title} screenshots`}>
+              {slides.map((s, j) => (
+                <figure class="slide">
+                  {s.src ? <img src={s.src} alt={s.alt} loading="lazy" /> : <span class="mono muted">TODO: screenshot {j + 1}</span>}
+                </figure>
+              ))}
+            </div>
+          </div>
+
+          <div class="card-title">
+            <h2 id={`proj-${i}`}>{p.title}</h2>
+            {p.status && <span class="status mono">{p.status}</span>}
+          </div>
+          <p>{p.summary}</p>
+          <ul class="tags mono muted" aria-label="Tags">
+            {p.tags.map((t) => <li>{t}</li>)}
+          </ul>
+
+          <div class="card-foot hairline">
+            <div class="pager mono">
+              <button type="button" data-prev aria-label="Previous screenshot">←</button>
+              <button type="button" data-next aria-label="Next screenshot">→</button>
+              <span>{i + 1}/{total}</span>
+              <span class={p.year ? 'muted' : 'todo'}>{p.year || 'TODO: year'}</span>
+            </div>
+            <div class="links mono">
+              {p.links.map((l) =>
+                l.href
+                  ? <a class="ul-link" href={l.href} target="_blank" rel="noopener">{l.label}</a>
+                  : <span class="todo" title="TODO: add link in content.ts">{l.label}</span>
+              )}
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </Split>
+
+  <script>
+    function initProjects() {
+      const select = document.getElementById('filter') as HTMLSelectElement | null;
+      select?.addEventListener('change', () => {
+        document.querySelectorAll<HTMLElement>('.card').forEach((c) => {
+          c.hidden = select.value !== 'all' && c.dataset.cat !== select.value;
+        });
+      });
+      document.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+        const track = card.querySelector<HTMLElement>('.track')!;
+        const go = (d: number) => {
+          const w = (track.firstElementChild as HTMLElement).offsetWidth + 10;
+          track.scrollBy({ left: d * w, behavior: 'smooth' });
+        };
+        card.querySelector('[data-prev]')?.addEventListener('click', () => go(-1));
+        card.querySelector('[data-next]')?.addEventListener('click', () => go(1));
+        track.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+        });
+      });
+    }
+    document.addEventListener('astro:page-load', () => {
+      if (document.documentElement.dataset.page === 'projects') initProjects();
+    });
+  </script>
+</Base>

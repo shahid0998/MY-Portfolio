@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import Split from '../components/Split.astro';
+import { site, socials } from '../data/content';
+const tel = site.phone.replace(/[^+\d]/g, '');
+---
+<Base page="contact" title="Contact" description="Get in touch with Shahid Firdous.">
+  <Split label="Contact">
+    <section class="panel" aria-labelledby="c-title" style="min-height:calc(100dvh - 20px)">
+      <div class="contact-top">
+        <span class="mono muted">{site.location}</span>
+        <span class="mono">Local time <time id="clock">--:--</time></span>
+      </div>
+      <h1 id="c-title" class="display git">Get in touch<span class="blink" aria-hidden="true"></span></h1>
+      <ul class="contact-list">
+        <li><span class="mono muted">Email</span><a class="ul-link" href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><span class="mono muted">Phone</span><a class="ul-link" href={`tel:${tel}`}>{site.phone}</a></li>
+        {socials.map((s) => (
+          <li>
+            <span class="mono muted">{s.label}</span>
+            {s.href
+              ? <a class="ul-link" href={s.href} target="_blank" rel="noopener">{s.href.replace(/^https?:\/\/(www\.)?/, '')}</a>
+              : <span class="todo">TODO: add link</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </Split>
+
+  <script>
+    import { site } from '../data/content';
+    let timer: number | undefined;
+    document.addEventListener('astro:page-load', () => {
+      clearInterval(timer);
+      const el = document.getElementById('clock');
+      if (!el) return;
+      const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: site.timeZone });
+      const tick = () => { el.textContent = fmt.format(new Date()) + ' IST'; };
+      tick();
+      timer = window.setInterval(tick, 1000);
+    });
+  </script>
+</Base>

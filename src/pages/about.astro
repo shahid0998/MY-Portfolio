@@ -1,0 +1,76 @@
+---
+import Base from '../layouts/Base.astro';
+import Split from '../components/Split.astro';
+import Logo from '../components/Logo.astro';
+import Snake from '../components/Snake.astro';
+import { site, bio, skills, facts, records } from '../data/content';
+---
+<Base page="about" title="About" description="About Shahid Firdous: BCA graduate building practical web and cloud tools.">
+  <Split label="About">
+    <section class="panel dark" aria-labelledby="a-title">
+      <div class="about-id">
+        <Logo />
+        <h1 id="a-title" class="h-big">{site.firstName}<br />{site.lastName}</h1>
+      </div>
+      <div class="bio">
+        {bio.map((b) => <p>{b}</p>)}
+      </div>
+    </section>
+
+    <section class="panel dark" aria-labelledby="s-title">
+      <h2 id="s-title" class="mono muted">Skills</h2>
+      {skills.map((s, i) => (
+        <div class="skill">
+          <div>
+            <span class="mono muted">{i + 1}.</span>
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+          </div>
+          <div class="shape muted" data-shape={s.shape} aria-hidden="true"></div>
+          <ul class="tools mono">
+            {s.tools.map((t) => <li>{t}</li>)}
+          </ul>
+        </div>
+      ))}
+    </section>
+
+    <figure class="panel dark photo" style="padding:0">
+      {site.aboutPhoto
+        ? <img src={site.aboutPhoto} alt={site.aboutPhotoCaption} loading="lazy" />
+        : <span class="mono muted">TODO: add a full-width photo in content.ts</span>}
+      <figcaption class="mono">{site.aboutPhotoCaption}</figcaption>
+    </figure>
+
+    <section class="panel dark" aria-labelledby="f-title">
+      <h2 id="f-title" class="mono muted" style="margin-bottom:20px">Facts</h2>
+      <div class="facts">
+        {facts.map((f) => (
+          <div class={f.value === 'TODO' ? 'todo' : ''}>
+            <b>{f.value}</b>
+            <span class="mono muted">{f.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="panel dark" aria-labelledby="e-title">
+      <h2 id="e-title" class="mono muted" style="margin-bottom:20px">Education &amp; certificates</h2>
+      <table class="table">
+        <caption class="sr-only">Education and certificates by year</caption>
+        <tbody>
+          {records.map((r) => (
+            <tr>
+              <td class="mono muted">{r.year}</td>
+              <td>{r.title}<br /><span class="muted">{r.place}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel dark" aria-labelledby="g-title">
+      <h2 id="g-title" class="mono muted" style="margin-bottom:20px">Play</h2>
+      <Snake />
+    </section>
+  </Split>
+</Base>

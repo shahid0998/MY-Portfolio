@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/content';
+---
+<Base page="home">
+  <section class="home" aria-label="Introduction">
+    <h1 class="sr-only">{site.firstName} {site.lastName}, {site.role}</h1>
+
+    <!-- Fallback when WebGL is off: the canvas draws the halftone portrait inside a wireframe box. -->
+    <figure class="home-portrait">
+      <img src={site.portrait} alt={`Portrait of ${site.firstName}`} width="800" height="1000"
+        onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'missing mono',textContent:'TODO: add public/portrait.png'}))" />
+    </figure>
+
+    <span class="box-tag mono" id="box-tag" aria-hidden="true">{site.firstName} {site.lastName}</span>
+
+    <div class="home-word left" aria-hidden="true">
+      <p class="display">{site.firstName}</p>
+      <p class="role mono">{site.role}</p>
+    </div>
+    <div class="home-word right" aria-hidden="true">
+      <p class="display">{site.lastName}</p>
+    </div>
+  </section>
+</Base>

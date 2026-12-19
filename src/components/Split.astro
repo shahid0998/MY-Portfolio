@@ -1,0 +1,20 @@
+---
+// Inner-page shell: fixed left half (the WebGL "room" shows through, step 3) and scrolling right panels.
+interface Props { label: string; }
+const { label } = Astro.props;
+---
+<div class="split">
+  <div class="split-left">
+    <a class="close-btn" href="/" aria-label="Close, back to home">
+      <span class="dots4" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </a>
+    <fieldset class="mode mono" aria-label="View mode">
+      <label><input type="radio" name="view-mode" value="flat" checked /> Flat mode</label>
+      <label><input type="radio" name="view-mode" value="volumetric" /> Volumetric mode</label>
+    </fieldset>
+    <p class="vol-hint mono" aria-live="polite">Scroll or drag to move · Hover to tilt · Click to open · Esc to exit</p>
+  </div>
+  <div class="split-right">
+    <slot />
+  </div>
+</div>

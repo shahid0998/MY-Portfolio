@@ -1,0 +1,45 @@
+---
+import Logo from './Logo.astro';
+import { site, socials, nav, hire } from '../data/content';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<div class="ui ui-brand">
+  <a href="/" aria-label="Shahid, home"><Logo /></a>
+  <div>
+    <a href="/" class="name">{site.firstName}</a>
+    <a href={`mailto:${site.email}`} class="email mono">{site.email}</a>
+  </div>
+</div>
+
+<button class="menu-btn mono" type="button" aria-expanded="false" aria-controls="main-nav" data-menu>Menu</button>
+<div class="menu-bg" aria-hidden="true"></div>
+
+<ul class="ui ui-social mono" aria-label="Elsewhere">
+  {socials.map((s) => (
+    <li>
+      {s.href
+        ? <a class="ul-link" href={s.href} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{s.label}</a>
+        : <span class="todo" title="TODO: add link in content.ts">{s.label}</span>}
+    </li>
+  ))}
+</ul>
+
+<nav class="ui ui-nav mono" id="main-nav" aria-label="Main">
+  {nav.map((n) => (
+    <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>
+      {n.label}<i aria-hidden="true"></i>
+    </a>
+  ))}
+</nav>
+
+<div class="ui ui-hire">
+  <button class="hire-btn mono" type="button" data-hire-open aria-controls="hire" aria-expanded="false">
+    <span class="hire-thumb" aria-hidden="true">
+      {hire.thumbs.map((src, i) => <img src={src} alt="" style={i ? 'opacity:0' : ''} />)}
+    </span>
+    Hire me
+    <span class="dots4" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </button>
+</div>
+
+<p class="ui ui-copy mono">© {site.firstName}, {site.year}</p>

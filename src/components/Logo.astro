@@ -1,0 +1,14 @@
+---
+// Geometric "S": five square-cornered bars on a 5×5 grid.
+interface Props { class?: string; }
+const { class: cls = 'logo' } = Astro.props;
+---
+<svg class={cls} viewBox="0 0 30 30" fill="currentColor" role="img" aria-label="Shahid logo">
+  <rect x="0" y="0" width="30" height="6" />
+  <rect x="0" y="0" width="6" height="18" />
+  <rect x="0" y="12" width="30" height="6" />
+  <rect x="24" y="12" width="6" height="18" />
+  <rect x="0" y="24" width="30" height="6" />
+  <rect x="24" y="0" width="6" height="6" opacity="0.35" />
+  <rect x="0" y="24" width="6" height="6" opacity="0.35" />
+</svg>

@@ -1,0 +1,148 @@
+---
+// HIRE ME: dark panel over the right half. Numbered steps, validation, error and success states.
+// Sends to hire.endpoint in content.ts (Formspree). Until that is set, it says so and offers email.
+import { hire, site } from '../data/content';
+---
+<aside class="hire" id="hire" data-lenis-prevent aria-label="Hire me" aria-hidden="true">
+  <button class="hire-close" type="button" data-hire-close aria-label="Close hire form">
+    <span class="dots4" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  </button>
+  <h2 class="h-big">Let's build it.</h2>
+
+  <form id="hire-form" novalidate data-endpoint={hire.endpoint} data-email={site.email}>
+    <fieldset class="step" aria-describedby="e-type">
+      <legend><span class="step-h"><span class="mono muted">1.</span>Project type</span></legend>
+      <div class="tile-grid">
+        {hire.types.map((t) => (
+          <label class="tile mono"><input type="radio" name="type" value={t} /><span>{t}</span></label>
+        ))}
+      </div>
+      <p class="err mono" id="e-type" aria-live="polite"></p>
+    </fieldset>
+
+    <fieldset class="step" aria-describedby="e-budget">
+      <legend><span class="step-h"><span class="mono muted">2.</span>Budget</span></legend>
+      <div class="tile-grid">
+        {hire.budgets.map((b) => (
+          <label class="tile mono"><input type="radio" name="budget" value={b} /><span>{b}</span></label>
+        ))}
+      </div>
+      <p class="err mono" id="e-budget" aria-live="polite"></p>
+    </fieldset>
+
+    <fieldset class="step">
+      <legend><span class="step-h"><span class="mono muted">3.</span>Details</span></legend>
+      <label class="field"><span class="mono muted">Name</span>
+        <input id="h-name" name="name" type="text" autocomplete="name" aria-describedby="e-name" />
+        <span class="err mono" id="e-name" aria-live="polite"></span>
+      </label>
+      <label class="field"><span class="mono muted">Email</span>
+        <input id="h-email" name="email" type="email" autocomplete="email" aria-describedby="e-email" />
+        <span class="err mono" id="e-email" aria-live="polite"></span>
+      </label>
+      <label class="field"><span class="mono muted">Message</span>
+        <textarea id="h-msg" name="message" aria-describedby="e-msg" placeholder="What are you building, and by when?"></textarea>
+        <span class="err mono" id="e-msg" aria-live="polite"></span>
+      </label>
+      <!-- spam trap: real people never fill this -->
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="sr-only" aria-hidden="true" />
+    </fieldset>
+
+    <fieldset class="step">
+      <legend><span class="step-h"><span class="mono muted">4.</span>Consent</span></legend>
+      <label class="consent"><input id="h-consent" type="checkbox" name="consent" aria-describedby="e-consent" />
+        <span>I agree that Shahid can use these details to reply to me.</span></label>
+      <p class="err mono" id="e-consent" aria-live="polite"></p>
+    </fieldset>
+
+    <div class="form-status" role="status" aria-live="polite" hidden></div>
+    <button class="submit mono" type="submit">Submit</button>
+  </form>
+
+  <div class="hire-done" hidden tabindex="-1">
+    <p class="mono muted">Sent</p>
+    <p class="h-big">Thanks. Your message is on its way.</p>
+    <p>I'll reply by email.</p>
+    <button class="submit mono" type="button" data-hire-again>Send another</button>
+  </div>
+</aside>
+
+<script>
+  function initHireForm() {
+    const form = document.getElementById('hire-form') as HTMLFormElement | null;
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = '1';
+    const done = form.parentElement!.querySelector<HTMLElement>('.hire-done')!;
+    const status = form.querySelector<HTMLElement>('.form-status')!;
+    const submit = form.querySelector<HTMLButtonElement>('.submit')!;
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    let tried = false;
+
+    const rules: [string, string, () => string][] = [
+      ['e-type', '', () => (form.querySelector('input[name=type]:checked') ? '' : 'Pick a project type.')],
+      ['e-budget', '', () => (form.querySelector('input[name=budget]:checked') ? '' : 'Pick a budget range.')],
+      ['e-name', 'h-name', () => ($('h-name').value.trim().length >= 2 ? '' : 'Tell me your name.')],
+      ['e-email', 'h-email', () => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('h-email').value.trim()) ? '' : 'Enter a valid email so I can reply.')],
+      ['e-msg', 'h-msg', () => ($('h-msg').value.trim().length >= 10 ? '' : 'Add a few words about the project (10+ characters).')],
+      ['e-consent', 'h-consent', () => ($('h-consent').checked ? '' : 'Please tick to agree.')],
+    ];
+    const validate = () => {
+      let first: HTMLElement | null = null;
+      for (const [errId, fieldId, check] of rules) {
+        const msg = check();
+        document.getElementById(errId)!.textContent = msg;
+        const field = fieldId ? $(fieldId) : null;
+        field?.setAttribute('aria-invalid', String(!!msg));
+        if (msg && !first) first = field || document.getElementById(errId)!.closest('fieldset')!.querySelector('input');
+      }
+      return first;
+    };
+    form.addEventListener('input', () => { if (tried) validate(); });
+    form.addEventListener('change', () => { if (tried) validate(); });
+
+    const show = (kind: 'error' | 'info', html: string) => {
+      status.hidden = false;
+      status.className = `form-status ${kind}`;
+      status.innerHTML = html;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      tried = true;
+      status.hidden = true;
+      const bad = validate();
+      if (bad) { bad.focus(); return; }
+      const endpoint = form.dataset.endpoint;
+      const email = form.dataset.email!;
+      if (!endpoint) {
+        show('error', `This form isn't connected yet. Please email <a class="ul-link" href="mailto:${email}">${email}</a> directly.`);
+        return;
+      }
+      submit.disabled = true;
+      submit.textContent = 'Sending…';
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+      } catch {
+        show('error', `Couldn't send right now. Please try again, or email <a class="ul-link" href="mailto:${email}">${email}</a>.`);
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Submit';
+      }
+    });
+
+    done.querySelector('[data-hire-again]')?.addEventListener('click', () => {
+      form.reset();
+      tried = false;
+      form.querySelectorAll('.err').forEach((el) => (el.textContent = ''));
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      done.hidden = true;
+      form.hidden = false;
+      form.querySelector<HTMLInputElement>('input')?.focus();
+    });
+  }
+  document.addEventListener('astro:page-load', initHireForm);
+</script>

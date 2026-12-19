@@ -1,0 +1,175 @@
+---
+// Playable Snake on a dot grid. START/PAUSE, RESET, arrow keys / WASD, on-screen arrows,
+// with speed, level, score and time. Keys only steer while the game is running or focused.
+---
+<div class="snake" data-snake>
+  <div class="snake-board">
+    <canvas width="420" height="420" tabindex="0" aria-label="Snake game board. Use arrow keys to steer."></canvas>
+    <p class="snake-msg mono" aria-live="polite">Press start</p>
+  </div>
+  <div class="snake-side">
+    <dl class="snake-stats">
+      <div><dt class="mono muted">Score</dt><dd data-s="score">0</dd></div>
+      <div><dt class="mono muted">Level</dt><dd data-s="level">1</dd></div>
+      <div><dt class="mono muted">Speed</dt><dd data-s="speed">1.0×</dd></div>
+      <div><dt class="mono muted">Time</dt><dd data-s="time">0:00</dd></div>
+    </dl>
+    <div class="snake-btns">
+      <button class="mono" type="button" data-start>Start</button>
+      <button class="mono" type="button" data-reset>Reset</button>
+    </div>
+    <div class="snake-pad" role="group" aria-label="Direction">
+      <button type="button" data-dir="up" aria-label="Up">↑</button>
+      <button type="button" data-dir="left" aria-label="Left">←</button>
+      <button type="button" data-dir="down" aria-label="Down">↓</button>
+      <button type="button" data-dir="right" aria-label="Right">→</button>
+    </div>
+    <p class="mono muted">Arrow keys or WASD · Space to pause</p>
+    <p class="mono muted">Best <span data-s="best">0</span></p>
+  </div>
+</div>
+
+<script>
+  type P = { x: number; y: number };
+  const N = 21;
+  const DIRS: Record<string, P> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+  const KEYS: Record<string, string> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
+  let cleanup: (() => void) | null = null;
+
+  function initSnake() {
+    cleanup?.();
+    cleanup = null;
+    const root = document.querySelector<HTMLElement>('[data-snake]');
+    if (!root) return;
+    const cv = root.querySelector('canvas')!;
+    const g = cv.getContext('2d')!;
+    const msg = root.querySelector<HTMLElement>('.snake-msg')!;
+    const stat = (k: string, v: string | number) => { root.querySelector(`[data-s="${k}"]`)!.textContent = String(v); };
+    const startBtn = root.querySelector<HTMLButtonElement>('[data-start]')!;
+
+    let snake: P[], dir: P, next: P, food: P, score: number, level: number, running = false, over = false;
+    let elapsed = 0, acc = 0, last = 0, raf = 0;
+    let best = 0;
+    try { best = Number(localStorage.getItem('snake-best')) || 0; } catch {}
+    stat('best', best);
+
+    const stepMs = () => Math.max(55, 150 - (level - 1) * 14);
+    const place = () => {
+      do food = { x: (Math.random() * N) | 0, y: (Math.random() * N) | 0 };
+      while (snake.some((p) => p.x === food.x && p.y === food.y));
+    };
+    const reset = () => {
+      snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      dir = next = DIRS.right;
+      score = 0; level = 1; elapsed = 0; acc = 0; over = false;
+      place();
+      stat('score', 0); stat('level', 1); stat('speed', '1.0×'); stat('time', '0:00');
+    };
+
+    const draw = () => {
+      const S = cv.width, c = S / N;
+      g.clearRect(0, 0, S, S);
+      g.fillStyle = 'rgba(255,255,255,0.16)';
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) g.fillRect(x * c + c / 2 - 1, y * c + c / 2 - 1, 2, 2);
+      // food: a cross
+      g.fillStyle = '#AEADA5';
+      const fx = food.x * c, fy = food.y * c;
+      g.fillRect(fx + c * 0.42, fy + c * 0.15, c * 0.16, c * 0.7);
+      g.fillRect(fx + c * 0.15, fy + c * 0.42, c * 0.7, c * 0.16);
+      // snake: squares, head outlined
+      snake.forEach((p, i) => {
+        g.fillStyle = i === 0 ? '#ffffff' : '#d8d8d4';
+        g.fillRect(p.x * c + 1.5, p.y * c + 1.5, c - 3, c - 3);
+      });
+    };
+
+    const fmt = (ms: number) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+    const tick = () => {
+      dir = next;
+      const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+      if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || snake.some((p) => p.x === h.x && p.y === h.y)) {
+        over = true; running = false;
+        msg.textContent = `Game over · score ${score} · press start`;
+        msg.hidden = false;
+        startBtn.textContent = 'Start';
+        if (score > best) { best = score; stat('best', best); try { localStorage.setItem('snake-best', String(best)); } catch {} }
+        return;
+      }
+      snake.unshift(h);
+      if (h.x === food.x && h.y === food.y) {
+        score++;
+        stat('score', score);
+        const lv = 1 + Math.floor(score / 5);
+        if (lv !== level) { level = lv; stat('level', level); stat('speed', `${(150 / stepMs()).toFixed(1)}×`); }
+        place();
+      } else snake.pop();
+    };
+
+    const loop = (t: number) => {
+      raf = 0;
+      if (!running) return;
+      const dt = Math.min(100, t - (last || t));
+      last = t;
+      elapsed += dt;
+      acc += dt;
+      while (acc >= stepMs() && running) { acc -= stepMs(); tick(); }
+      stat('time', fmt(elapsed));
+      draw();
+      if (running) raf = requestAnimationFrame(loop);
+    };
+
+    const start = () => {
+      if (over) reset();
+      running = true; last = 0;
+      msg.hidden = true;
+      startBtn.textContent = 'Pause';
+      cv.focus({ preventScroll: true });
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+    const pause = () => {
+      running = false;
+      startBtn.textContent = 'Start';
+      msg.textContent = 'Paused';
+      msg.hidden = false;
+    };
+    const turn = (name: string) => {
+      const d = DIRS[name];
+      if (!d || (d.x === -dir.x && d.y === -dir.y)) return;
+      next = d;
+    };
+
+    startBtn.addEventListener('click', () => (running ? pause() : start()));
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      running = false; reset(); draw();
+      startBtn.textContent = 'Start';
+      msg.textContent = 'Press start'; msg.hidden = false;
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((b) =>
+      b.addEventListener('click', () => { turn(b.dataset.dir!); if (!running) start(); }));
+
+    const onKey = (e: KeyboardEvent) => {
+      const focused = root.contains(document.activeElement);
+      if (!running && !focused) return;
+      const k = KEYS[e.key] || KEYS[e.key.toLowerCase()];
+      if (k) { e.preventDefault(); turn(k); if (!running) start(); }
+      else if (e.key === ' ' && focused) { e.preventDefault(); running ? pause() : start(); }
+    };
+    addEventListener('keydown', onKey);
+
+    // swipe on the board (touch)
+    let sw: P | null = null;
+    cv.addEventListener('pointerdown', (e) => { sw = { x: e.clientX, y: e.clientY }; });
+    cv.addEventListener('pointerup', (e) => {
+      if (!sw) return;
+      const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+      if (Math.abs(dx) + Math.abs(dy) > 24) turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+      if (!running) start();
+      sw = null;
+    });
+
+    reset();
+    draw();
+    cleanup = () => { running = false; removeEventListener('keydown', onKey); if (raf) cancelAnimationFrame(raf); };
+  }
+  document.addEventListener('astro:page-load', initSnake);
+</script>

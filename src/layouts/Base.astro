@@ -1,0 +1,84 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import FixedUI from '../components/FixedUI.astro';
+import HireForm from '../components/HireForm.astro';
+import { site } from '../data/content';
+import '../styles/global.css';
+
+interface Props { title?: string; description?: string; page: 'home' | 'projects' | 'about' | 'contact'; }
+const { title, description = site.description, page } = Astro.props;
+const fullTitle = title ? `${title} · ${site.firstName} ${site.lastName}` : site.title;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const og = new URL(site.ogImage, site.url).href;
+---
+<!doctype html>
+<html lang="en" data-page={page}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#E8E8E6" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet" />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip mono" href="#main">Skip to content</a>
+    <div id="preloader" class="pre" aria-hidden="true">
+      <svg class="pre-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" /><circle cx="60" cy="60" r="54" /></svg>
+      <span class="pre-num mono">0%</span>
+    </div>
+    <!-- One WebGL canvas for the whole site. transition:persist keeps it alive across page changes (step 2+). -->
+    <canvas id="stage" aria-hidden="true" data-portrait={site.portrait} transition:persist></canvas>
+    <FixedUI />
+    <main id="main">
+      <slot />
+    </main>
+    <HireForm />
+
+    <script>
+      import { initStage } from '../scripts/stage';
+      import { initMotion } from '../scripts/motion';
+      initStage();
+      initMotion();
+    </script>
+    <script>
+      // Step 1 behaviour only: menu and hire panel open/close. Re-bound after every page change.
+      function init() {
+        const body = document.body;
+        const menu = document.querySelector<HTMLButtonElement>('[data-menu]');
+        menu?.addEventListener('click', () => {
+          const open = body.classList.toggle('menu-open');
+          menu.setAttribute('aria-expanded', String(open));
+          menu.textContent = open ? 'Close' : 'Menu';
+        });
+
+        const panel = document.getElementById('hire');
+        const openBtn = document.querySelector<HTMLButtonElement>('[data-hire-open]');
+        const setHire = (open: boolean) => {
+          panel?.classList.toggle('open', open);
+          panel?.setAttribute('aria-hidden', String(!open));
+          openBtn?.setAttribute('aria-expanded', String(open));
+          if (open) panel?.querySelector<HTMLElement>('input')?.focus();
+          else openBtn?.focus();
+        };
+        openBtn?.addEventListener('click', () => setHire(true));
+        document.querySelector('[data-hire-close]')?.addEventListener('click', () => setHire(false));
+        closeHire = () => { if (panel?.classList.contains('open')) setHire(false); };
+      }
+      let closeHire = () => {};
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHire(); });
+      document.addEventListener('astro:page-load', init);
+    </script>
+  </body>
+</html>
