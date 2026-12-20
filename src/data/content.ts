@@ -49,6 +49,24 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    title: 'Site Doctor',
+    summary:
+      'A free cloud agent that does a night round of six live websites, including my client sites. Every morning GitHub Actions opens each site in headless Chrome and checks uptime, SSL, broken links and images, JavaScript errors, WhatsApp buttons, phone layout and speed, then traces every problem to the file and line in the site\'s repo. A local open AI model (Qwen 2.5 7B through Ollama, on the server\'s CPU) investigates with code-search tools and explains the cause and fix. It files one GitHub issue per problem and closes it when the problem is fixed. Running cost: ₹0, with no API keys.',
+    category: 'cloud',
+    tags: ['GitHub Actions', 'Node.js', 'Chrome DevTools Protocol', 'Ollama', 'AI agent'],
+    year: '2026',
+    images: [
+      { src: '/projects/doctor-ward.webp', alt: 'The ward: each website is a patient on a bedside monitor with ECG trace, health score and response time' },
+      { src: '/projects/doctor-chart.webp', alt: 'Patient chart for BuildX: the doctor\'s handwritten note, vital signs and trends' },
+      { src: '/projects/doctor-code.webp', alt: 'Problems traced to the exact source lines: a missing logo.svg at index.html:28' },
+      { src: '/projects/doctor-issue.webp', alt: 'A GitHub issue filed by Site Doctor with the cause, fix and source location' },
+    ],
+    links: [
+      { label: 'Live', href: 'https://site-doctor-taupe.vercel.app' },
+      { label: 'Code', href: 'https://github.com/shahid0998/site-doctor' },
+    ],
+  },
+  {
     title: 'Scope Creep Radar',
     summary:
       'A project-management tool for freelancers. It reads an exported WhatsApp chat with a client, finds every request, checks each one against the agreed scope and revision rounds, and shows how much unpaid work has crept in, in hours, days and rupees. It then writes a polite change request to send back. Rules, not AI: English and Hinglish, every call can be checked or corrected, and the chat never leaves the browser.',
