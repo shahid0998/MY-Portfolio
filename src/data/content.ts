@@ -49,12 +49,31 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    title: 'Scope Creep Radar',
+    summary:
+      'A project-management tool for freelancers. It reads an exported WhatsApp chat with a client, finds every request, checks each one against the agreed scope and revision rounds, and shows how much unpaid work has crept in, in hours, days and rupees. It then writes a polite change request to send back. Rules, not AI: English and Hinglish, every call can be checked or corrected, and the chat never leaves the browser.',
+    category: 'web',
+    tags: ['JavaScript', 'Canvas', 'Project management', 'Vercel'],
+    year: '2026',
+    images: [
+      { src: '/projects/scope-console.webp', alt: 'Radar console: requests as blips around "the deal", a +57% overrun readout, gauge and unpaid hours' },
+      { src: '/projects/scope-radar.webp', alt: 'Hovering a red blip shows a new request: "online payment option", +12 hours' },
+      { src: '/projects/scope-log.webp', alt: 'Contact log printed on green-bar paper, each request stamped Agreed, Revision, Extra revision or New request' },
+      { src: '/projects/scope-message.webp', alt: 'Change request typed as a telegram, with a Transmit to WhatsApp button' },
+    ],
+    links: [
+      { label: 'Live', href: 'https://scope-creep-radar-jet.vercel.app' },
+      { label: 'Code', href: 'https://github.com/shahid0998/scope-creep-radar' },
+    ],
+  },
+  {
     title: 'Solar business website',
     summary:
-      'Website for Kashmir Solar Power, a solar installer in J&K: a gallery of real installs across the valley, and a savings calculator that sizes a system from your monthly bill and works in the PM Surya Ghar subsidy.',
+      'Paid client project. Website for Kashmir Solar Power, a solar installer in J&K: a gallery of real installs across the valley, and a savings calculator that sizes a system from your monthly bill and works in the PM Surya Ghar subsidy.',
     category: 'web',
     tags: ['TypeScript', 'React', 'TanStack Start', 'Supabase', 'Tailwind CSS'],
     year: '2026',
+    status: 'Client project',
     images: [
       { src: '/projects/solar-hero.webp', alt: 'Kashmir Solar Power home page: "Sunlight, engineered for the valley."' },
       { src: '/projects/solar-calculator.webp', alt: 'Savings calculator recommending a 6 kW system with cost and monthly savings' },
@@ -89,10 +108,11 @@ export const projects: Project[] = [
   {
     title: 'BuildX Structural Engineering',
     summary:
-      'Website for BuildX Indian Structural Engineering, a structural retrofitting and rehabilitation firm in Delhi NCR: their services, solutions, past projects and four-step working process on one scrolling page, with an animated hero, number counters and WhatsApp and call buttons.',
+      'Paid client project. Website for BuildX Indian Structural Engineering, a structural retrofitting and rehabilitation firm in Delhi NCR: their services, solutions, past projects and four-step working process on one scrolling page, with an animated hero, number counters and WhatsApp and call buttons.',
     category: 'web',
     tags: ['HTML', 'CSS', 'JavaScript'],
     year: '2026',
+    status: 'Client project',
     images: [
       { src: '/projects/buildx-hero.webp', alt: 'BuildX home: "Preserving Structures, Strengthening Futures."' },
       { src: '/projects/buildx-about.webp', alt: 'About section: "A Legacy of Engineering Excellence."' },
@@ -108,10 +128,10 @@ export const projects: Project[] = [
   {
     title: 'Ascend Coaching Centre',
     summary:
-      'A low-cost serverless prototype for small Indian businesses, hosted on AWS Amplify. The coaching centre is a fictional client: classes are set up like a game, with daily missions, XP and a live timetable that counts down to the next class.',
+      'Demo website for a fictional coaching centre, ready to host on AWS Amplify: classes are set up like a game, with daily missions, XP, a 3D cube and a live timetable that counts down to the next class.',
     category: 'cloud',
-    tags: ['AWS Amplify', 'Lambda', 'DynamoDB', 'SNS'],
-    year: '2026', // TODO: confirm
+    tags: ['HTML', 'CSS', 'JavaScript', 'GSAP', 'AWS Amplify'],
+    year: '2026',
     images: [
       { src: '/projects/ascend-home.webp', alt: 'Ascend home page: illustrated sensei with mission, battle and class cards' },
       { src: '/projects/ascend-about.webp', alt: 'About section: "The Ascend System" with a neon cube and four feature cards' },
@@ -119,8 +139,8 @@ export const projects: Project[] = [
       { src: '/projects/ascend-contact.webp', alt: 'Contact section: "Find the base" with a stylised map' },
     ],
     links: [
-      { label: 'Live', href: '' }, // TODO: link to the AWS version (ascend-website-kohl.vercel.app is the static GSAP demo)
-      { label: 'Code', href: '' }, // TODO
+      { label: 'Live', href: 'https://ascend-website-kohl.vercel.app' },
+      { label: 'Code', href: 'https://github.com/shahid0998/Acend-website' },
       { label: 'Case study', href: '' }, // TODO
     ],
   },
