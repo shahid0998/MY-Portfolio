@@ -63,7 +63,7 @@ export const projects: Project[] = [
     ],
     links: [
       { label: 'Live', href: 'https://scope-creep-radar-jet.vercel.app' },
-      { label: 'Code', href: 'https://github.com/shahid0998/scope-creep-radar' },
+      { label: 'Code', href: 'https://github.com/shahid0998/-scope-creep-radar' },
     ],
   },
   {
